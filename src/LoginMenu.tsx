@@ -1,6 +1,6 @@
 import React from "react";
 import { useOidcAuth } from "./hooks";
-import { ILoginMenuProps } from "./type";
+import { AvatarProp, ILogoutPath, ILoginMenuProps } from "./types";
 
 export interface ILoginMenuPropsExtended extends ILoginMenuProps {
   children?: (props: ReturnType<typeof useOidcAuth>) => React.ReactNode;
