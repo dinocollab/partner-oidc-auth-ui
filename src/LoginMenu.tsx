@@ -1,14 +1,14 @@
 import React from "react";
 import { useOidcAuth } from "./hooks";
-import { AvatarProp, ILogoutPath, ILoginMenuProps } from "./types";
+import { ILoginMenuProps } from "./types";
 
 export interface ILoginMenuPropsExtended extends ILoginMenuProps {
   children?: (props: ReturnType<typeof useOidcAuth>) => React.ReactNode;
 }
 
 export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
-  AvatarButton,
-  LinkComponent,
+  AuhthenticatedComponent,
+  UnAuhthenticatedComponent,
   children
 }) => {
   const authState = useOidcAuth();
@@ -21,11 +21,9 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
 
   if (!isAuthenticated) {
     const loginPath = "/authentication/login";
-    if (LinkComponent) {
+    if (UnAuhthenticatedComponent) {
       return (
-        <LinkComponent to={loginPath}>
-          Login
-        </LinkComponent>
+        <UnAuhthenticatedComponent loginPath={loginPath} />
       );
     }
     return (
@@ -39,14 +37,24 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
       pathname: "/authentication/logout",
       state: { local: true },
     };
+    if (AuhthenticatedComponent) {
+      return (
+        <AuhthenticatedComponent
+          urlAvatar={avatar}
+          profilePath={profilePath}
+          logoutPath={logoutPath}
+          displayName={userName}
+        />
+      );
+    }
     return (
-      <AvatarButton
-        urlAvatar={avatar}
-        profilePath={profilePath}
-        logoutPath={logoutPath}
+      <a onClick={(e) => {
+        e.preventDefault()
+        window.history.pushState(logoutPath.state, "", logoutPath.pathname);
+      }}
+        style={{ padding: '8px 16px', cursor: 'pointer', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px' }}
       >
-        {userName}
-      </AvatarButton>
+        Logout</a>
     );
   }
 };

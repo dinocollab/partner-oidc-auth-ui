@@ -23,14 +23,18 @@ export interface LogoutState {
   authenticated: boolean;
 }
 
-export interface AvatarProp {
+export interface IAuthenticatedComponentProps {
   logoutPath?: ILogoutPath;
   profilePath?: string;
   urlAvatar?: string;
+  displayName?: string
+}
+export interface IUnAuhthenticatedComponentProps {
+  loginPath?: string;
 }
 export interface ILoginMenuProps {
-  AvatarButton: React.ComponentType<PropsWithChildren<AvatarProp>>;
-  LinkComponent?: React.ComponentType<any>;
+  AuhthenticatedComponent?: React.ComponentType<PropsWithChildren<IAuthenticatedComponentProps>>;
+  UnAuhthenticatedComponent?: React.ComponentType<PropsWithChildren<IUnAuhthenticatedComponentProps>>;
 }
 export interface ILoginMenuState {
   isAuthenticated: boolean;

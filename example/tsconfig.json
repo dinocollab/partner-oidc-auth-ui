@@ -15,7 +15,8 @@
     "jsx": "react",
 
     /* Linting */
-    "strict": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },

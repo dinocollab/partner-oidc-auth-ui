@@ -77,7 +77,7 @@ function NavigationBar() {
       </a>
 
       {/* Render the Login Menu dynamically using render props */}
-      <LoginMenuBase>
+      <LoginMenuBase AvatarButton={() => null}>
         {({ isAuthenticated, userName, avatar, loading }) => {
           if (loading) return <span>Loading authentication...</span>;
 
@@ -97,7 +97,13 @@ function NavigationBar() {
               {avatar && <img src={avatar} alt="Profile" style={{ width: '32px', borderRadius: '50%' }} />}
               <span>{userName}</span>
               <button
-                onClick={() => history.push('/authentication/logout')}
+                onClick={() => {
+                  const logoutPath = {
+                    pathname: '/authentication/logout',
+                    state: { local: true },
+                  };
+                  history.push(logoutPath);
+                }}
                 style={{ padding: '8px 16px', cursor: 'pointer', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px' }}
               >
                 Sign Out
