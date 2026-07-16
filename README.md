@@ -146,9 +146,24 @@ import { OidcConfigProvider } from 'dinocollab-oidc-auth-ui';
 |---------------|------------------------|----------|-----------------------------------------------------------------------------|
 | `settings`    | `UserManagerSettings`  | No*      | OIDC client settings passed to `oidc-client-ts`. Use this **or** `userManager`. |
 | `userManager` | `UserManager`          | No*      | A pre-configured `UserManager` instance from `oidc-client-ts`.             |
+| `clientId`    | `string`               | No       | Client ID used to build default `configUrl` if not explicitly provided.    |
+| `configUrl`   | `string`               | No       | URL to fetch remote OIDC configuration. Defaults to `/spa-config/{clientId}`. |
 | `children`    | `React.ReactNode`      | Yes      | App content to render after initialization.                                |
 
-> **Note:** You must provide either `settings` or `userManager`.
+> **Note:** You must provide either `settings`, `userManager`, `clientId`, or `configUrl`.
+
+#### Usage — with remote configuration (configUrl/clientId)
+
+```tsx
+<OidcConfigProvider
+  clientId="spa-client"
+  // Will automatically fetch configuration from /spa-config/spa-client
+  // Or explicitly provide configUrl:
+  // configUrl="https://api.example.com/auth-config"
+>
+  <App />
+</OidcConfigProvider>
+```
 
 #### Usage — with settings object
 
