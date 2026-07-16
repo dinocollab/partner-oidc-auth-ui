@@ -118,3 +118,85 @@ Triggers logout flows:
 ```typescript
 const { message, loading } = useOidcLogout({ action });
 ```
+
+---
+
+## 5. Complete Example App Implementation
+
+Here is a full integration example using `https://localhost:7120` as the AuthServer and `spa-admin` as the Client ID, leveraging `react-router-dom`:
+
+```tsx
+import React from 'react';
+import { BrowserRouter, Route, Switch, useHistory } from 'react-router-dom';
+import { 
+  OidcConfigProvider, 
+  ApiAuthorizationRoutesBase, 
+  Authorize, 
+  useOidcAuth, 
+  LoginBase, 
+  LogoutBase,
+  LoginMenuBase
+} from 'dinocollab-oidc-auth-ui';
+
+const oidcSettings = {
+  authority: 'https://localhost:7120',
+  client_id: 'spa-admin',
+  redirect_uri: window.location.origin + '/authentication/login-callback',
+  post_logout_redirect_uri: window.location.origin + '/authentication/logged-out',
+  response_type: 'code',
+  scope: 'openid profile email roles',
+  automaticSilentRenew: true,
+  includeIdTokenInSilentRenew: true,
+};
+
+function Dashboard() {
+  const { userName, avatar, roles } = useOidcAuth();
+  return (
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Welcome back, {userName}!</p>
+      <h3>Roles:</h3>
+      <ul>{roles.map(r => <li key={r}>{r}</li>)}</ul>
+    </div>
+  );
+}
+
+export default function App() {
+  const history = useHistory();
+  const authRoutes = new ApiAuthorizationRoutesBase().getRoutes();
+
+  return (
+    <OidcConfigProvider settings={oidcSettings}>
+      <Switch>
+        {/* Public Route */}
+        <Route exact path="/" render={() => <div>Home</div>} />
+
+        {/* Dynamic OIDC Authentication Routes */}
+        {authRoutes.map((route) => (
+          <Route
+            key={route.path}
+            path={route.path}
+            render={() => {
+              const actionName = (route.element.props as any)?.action;
+              const isLogout = route.path.includes('logout') || route.path.includes('logged-out');
+
+              if (isLogout) {
+                return <LogoutBase action={actionName} ChangeStatus={() => {}} />;
+              }
+              return <LoginBase action={actionName} ChangeStatus={() => {}} />;
+            }}
+          />
+        ))}
+
+        {/* Protected Route */}
+        <Route path="/dashboard">
+          <Authorize onRedirect={(url) => history.push(url)}>
+            <Dashboard />
+          </Authorize>
+        </Route>
+      </Switch>
+    </OidcConfigProvider>
+  );
+}
+```
+
