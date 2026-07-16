@@ -1,6 +1,6 @@
 {
   "name": "dinocollab-oidc-auth-native",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React Native hooks and provider for OIDC authentication — Expo & bare workflow",
   "license": "MIT",
   "main": "dist/index.js",
