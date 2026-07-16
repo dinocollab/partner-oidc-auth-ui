@@ -1,6 +1,7 @@
 import React from "react";
 import { useOidcAuth } from "./hooks";
 import { ILoginMenuProps } from "./types";
+import { ApplicationPaths } from "dinocollab-oidc-auth";
 
 export interface ILoginMenuPropsExtended extends ILoginMenuProps {
   children?: (props: ReturnType<typeof useOidcAuth>) => React.ReactNode;
@@ -20,7 +21,7 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
   const { isAuthenticated, userName, avatar } = authState;
 
   if (!isAuthenticated) {
-    const loginPath = "/authentication/login";
+    const loginPath = ApplicationPaths.Login
     if (UnAuhthenticatedComponent) {
       return (
         <UnAuhthenticatedComponent loginPath={loginPath} />
@@ -32,9 +33,9 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
       </a>
     );
   } else {
-    const profilePath = "/authentication/profile";
+    const profilePath = ApplicationPaths.Profile;
     const logoutPath = {
-      pathname: "/authentication/logout",
+      pathname: ApplicationPaths.LoggedOut,
       state: { local: true },
     };
     if (AuhthenticatedComponent) {

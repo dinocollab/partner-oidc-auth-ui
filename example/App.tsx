@@ -8,8 +8,6 @@ import {
   LoginBase,
   LogoutBase,
   LoginMenuBase,
-  IAuthenticatedComponentProps,
-  IUnAuhthenticatedComponentProps
 } from 'dinocollab-oidc-auth-ui';
 
 // 1. OIDC Client Configuration for the AuthServer
@@ -19,7 +17,7 @@ const oidcSettings = {
   redirect_uri: window.location.origin + '/authentication/login-callback',
   post_logout_redirect_uri: window.location.origin + '/authentication/logged-out',
   response_type: 'code',
-  scope: 'openid',
+  scope: 'openid email profile',
   automaticSilentRenew: true,
   includeIdTokenInSilentRenew: true,
 };
