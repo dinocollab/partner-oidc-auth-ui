@@ -14,17 +14,15 @@ import type { OidcStorageAdapter } from './types';
 // ─── EncryptedStorageAdapter (DEFAULT — production-safe) ─────────────────────
 
 /**
- * **Recommended default adapter** backed by `react-native-encrypted-storage`.
+ * **Recommended default adapter** backed by `expo-secure-store`.
  *
  * Internally uses:
- *   - **iOS**     → Keychain Services (hardware-backed on devices with Secure Enclave)
- *   - **Android** → EncryptedSharedPreferences (AES-256-GCM, keys in Android Keystore)
+ *   - **iOS**     → Keychain Services
+ *   - **Android** → EncryptedSharedPreferences (AES-256-GCM)
  *
- * Requires the peer dependency to be installed and native code linked:
+ * Requires the peer dependency to be installed:
  * ```bash
- * npm install react-native-encrypted-storage
- * cd ios && pod install   # iOS
- * # Android: rebuild the project
+ * npx expo install expo-secure-store
  * ```
  *
  * This is the adapter used by default when no `storage` prop is passed to
@@ -35,15 +33,14 @@ export class EncryptedStorageAdapter implements OidcStorageAdapter {
 
   constructor() {
     try {
-      this.lib = require('react-native-encrypted-storage');
+      this.lib = require('expo-secure-store');
     } catch (error: any) {
       console.error(error);
       throw new Error(
         '[dinocollab-oidc-auth-native] EncryptedStorageAdapter requires ' +
-        'react-native-encrypted-storage to be installed.\n\n' +
+        'expo-secure-store to be installed.\n\n' +
         'Install it:\n' +
-        '  npm install react-native-encrypted-storage\n' +
-        '  cd ios && pod install\n\n' +
+        '  npx expo install expo-secure-store\n\n' +
         'Or pass a custom storage adapter to avoid this dependency:\n' +
         '  <OidcNativeProvider storage={yourAdapter} />'
       );
@@ -52,19 +49,19 @@ export class EncryptedStorageAdapter implements OidcStorageAdapter {
 
   async getItem(key: string): Promise<string | null> {
     try {
-      return await this.lib.default.getItem(key);
+      return await this.lib.getItemAsync(key);
     } catch {
       return null;
     }
   }
 
   async setItem(key: string, value: string): Promise<void> {
-    await this.lib.default.setItem(key, value);
+    await this.lib.setItemAsync(key, value);
   }
 
   async removeItem(key: string): Promise<void> {
     try {
-      await this.lib.default.removeItem(key);
+      await this.lib.deleteItemAsync(key);
     } catch {
       // Item may not exist — ignore
     }

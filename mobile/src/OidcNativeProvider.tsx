@@ -60,9 +60,6 @@ export const OidcNativeContext = createContext<OidcNativeContextValue | null>(nu
 // ─── Provider ─────────────────────────────────────────────────────────────────
 const getStorageAdapter = (storage?: OidcStorageAdapter): OidcStorageAdapter => {
   if (storage) return storage;
-  if (Platform.OS === 'web') {
-    return new AsyncStorageAdapter();
-  }
   return new EncryptedStorageAdapter();
 };
 export const OidcNativeProvider: React.FC<OidcNativeProviderProps> = ({
