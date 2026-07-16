@@ -11,7 +11,8 @@ export const OIDC_CONFIG: OidcNativeConfig = {
   clientId: 'mobile-app',
   redirectUrl: 'dinocollaboidcexample://authentication/login-callback',
   postLogoutRedirectUrl: 'dinocollaboidcexample://authentication/logged-out',
-  scopes: ['openid', 'profile', 'email'],
+  // scopes: ['openid', 'profile', 'email'],
+  scopes: ['openid'],
   rolesClaim: 'roles',
 };
 
