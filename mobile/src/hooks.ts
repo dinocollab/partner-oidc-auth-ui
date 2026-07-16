@@ -76,13 +76,18 @@ export function useOidcLogin(
     options.onChangeStatus?.({ IsOpen: true, message: 'Processing login…' });
 
     try {
-      const { fetchDiscoveryAsync, AuthRequest, exchangeCodeAsync } = getAuthSession();
+      const { fetchDiscoveryAsync, AuthRequest, exchangeCodeAsync, makeRedirectUri } = getAuthSession();
 
       const discovery = await fetchDiscoveryAsync(config.issuer);
 
+      // ensure we generate the correct URL for Expo Go, Web, and standalone apps
+      const resolvedRedirectUri = config.redirectUrl
+        ? makeRedirectUri({ native: config.redirectUrl })
+        : makeRedirectUri();
+
       const request = new AuthRequest({
         clientId: config.clientId,
-        redirectUri: config.redirectUrl,
+        redirectUri: resolvedRedirectUri,
         scopes: config.scopes,
         extraParams: config.additionalParameters,
         usePKCE: true,
@@ -94,7 +99,7 @@ export function useOidcLogin(
         const tokenResult = await exchangeCodeAsync({
           clientId: config.clientId,
           code: result.params.code,
-          redirectUri: config.redirectUrl,
+          redirectUri: resolvedRedirectUri,
           extraParams: request.codeVerifier ? { code_verifier: request.codeVerifier } : undefined,
         }, discovery);
 
