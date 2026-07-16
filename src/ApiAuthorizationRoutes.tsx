@@ -3,7 +3,7 @@ import {
   ApplicationPaths,
   LoginActions,
   LogoutActions,
-} from "partner-oidc-auth";
+} from "dinocollab-oidc-auth";
 
 export interface OidcRouteConfig {
   path: string;

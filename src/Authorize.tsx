@@ -1,5 +1,5 @@
 import React from 'react'
-import { ApplicationPaths, QueryParameterNames } from 'partner-oidc-auth'
+import { ApplicationPaths, QueryParameterNames } from 'dinocollab-oidc-auth'
 import { useOidcAuth } from './hooks'
 
 export interface AuthorizeProps {

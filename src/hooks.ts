@@ -6,7 +6,7 @@ import {
   LogoutActions,
   QueryParameterNames,
   ApplicationPaths
-} from 'partner-oidc-auth';
+} from 'dinocollab-oidc-auth';
 
 export interface OidcUserState {
   isAuthenticated: boolean;

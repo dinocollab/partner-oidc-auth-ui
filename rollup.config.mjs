@@ -60,8 +60,8 @@ export default [
     external: [
       "react",
       "react-dom",
-      "react-router-dom",
-      "react-router",
+      "dinocollab-oidc-auth",
+      "oidc-client-ts",
       "@mui/material",
       "@mui/icons-material",
     ],

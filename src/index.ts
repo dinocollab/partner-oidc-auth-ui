@@ -5,3 +5,4 @@ export * from "./Login";
 export * from "./Logout";
 export * from "./types";
 export * from "./hooks";
+export * from "./OidcConfigProvider";
