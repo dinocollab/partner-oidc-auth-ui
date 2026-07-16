@@ -90,7 +90,6 @@ export default function App() {
 
   // Instantiate our subclassed routes configuration
   const authRoutes = new ApiAuthorizationRoutes().getRoutes();
-  console.log('Auth Routes:', authRoutes);
   return (
     <OidcConfigProvider settings={oidcSettings}>
       <NavigationBar />
