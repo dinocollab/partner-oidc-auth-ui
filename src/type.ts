@@ -30,6 +30,7 @@ export interface AvatarProp {
 }
 export interface ILoginMenuProps {
   AvatarButton: React.ComponentType<PropsWithChildren<AvatarProp>>;
+  LinkComponent?: React.ComponentType<any>;
 }
 export interface ILoginMenuState {
   isAuthenticated: boolean;
