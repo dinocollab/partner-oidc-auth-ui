@@ -1,6 +1,12 @@
 {
   "name": "dinocollab-oidc-auth-ui",
   "version": "2.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dinocollab/partner-oidc-auth-ui.git#v2.0.0"
+  },
+  "readme": "README.md",
+  "homepage": "https://github.com/dinocollab/partner-oidc-auth-ui/tree/v2.0.0#readme",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
