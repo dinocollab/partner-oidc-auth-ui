@@ -11,7 +11,6 @@ SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   // Automatically guards the (auth) route group!
   useOidcProtectedRoute({
-    authGroup: '(auth)',
     loginRoute: '/login',
     homeRoute: '/',
   });
