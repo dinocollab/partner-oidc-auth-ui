@@ -5,7 +5,7 @@ import typescript from "@rollup/plugin-typescript";
 import babel from "@rollup/plugin-babel";
 import postcss from "rollup-plugin-postcss";
 import url from "@rollup/plugin-url";
-import { terser } from "rollup-plugin-terser";
+import terser from "@rollup/plugin-terser";
 import dts from "rollup-plugin-dts";
 
 const extensions = [".js", ".jsx", ".ts", ".tsx"];
