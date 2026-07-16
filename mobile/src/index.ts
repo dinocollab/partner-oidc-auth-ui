@@ -14,6 +14,8 @@ export {
   useOidcRefresh,
 } from './hooks';
 
+export { useOidcProtectedRoute } from './router';
+
 // Storage adapters (for custom configurations)
 export {
   EncryptedStorageAdapter,
@@ -37,3 +39,5 @@ export type {
   UseOidcLogoutReturn,
   UseOidcRefreshReturn,
 } from './types';
+
+export type { UseOidcProtectedRouteOptions } from './router';

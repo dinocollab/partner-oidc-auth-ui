@@ -23,18 +23,17 @@ import type {
   UseOidcRefreshReturn,
 } from './types';
 
-// ─── Lazy-require react-native-app-auth ───────────────────────────────────────
+// ─── Lazy-require expo-auth-session ──────────────────────────────────────────
 // We import at call-site so the bundle doesn't hard-fail if the peer dep
-// is missing (e.g. when running unit tests or in Expo Go without the module).
+// is missing (e.g. when running unit tests or bare react-native without expo-auth-session).
 
-function getAppAuth() {
+function getAuthSession() {
   try {
-    return require('react-native-app-auth');
+    return require('expo-auth-session');
   } catch {
     throw new Error(
-      '[dinocollab-oidc-auth-native] react-native-app-auth is required.\n' +
-      'Install it with: npm install react-native-app-auth\n' +
-      'Then rebuild native code: npx pod-install (iOS) or rebuild the Android project.'
+      '[dinocollab-oidc-auth-native] expo-auth-session is required.\n' +
+      'Install it with: npx expo install expo-auth-session expo-crypto'
     );
   }
 }
@@ -57,7 +56,7 @@ export function useOidcAuth(): OidcUserState {
 
 /**
  * Returns a `login()` function that opens the system browser to perform
- * the OIDC Authorization Code + PKCE flow via react-native-app-auth.
+ * the OIDC Authorization Code + PKCE flow via expo-auth-session.
  *
  * @example
  * const { login, loading, error } = useOidcLogin();
@@ -77,25 +76,39 @@ export function useOidcLogin(
     options.onChangeStatus?.({ IsOpen: true, message: 'Processing login…' });
 
     try {
-      const { authorize } = getAppAuth();
+      const { fetchDiscoveryAsync, AuthRequest, exchangeCodeAsync } = getAuthSession();
 
-      const result = await authorize({
-        issuer: config.issuer,
+      const discovery = await fetchDiscoveryAsync(config.issuer);
+
+      const request = new AuthRequest({
         clientId: config.clientId,
-        redirectUrl: config.redirectUrl,
+        redirectUri: config.redirectUrl,
         scopes: config.scopes,
-        additionalParameters: config.additionalParameters,
-        // PKCE is enabled by default in react-native-app-auth >= 6
+        extraParams: config.additionalParameters,
+        usePKCE: true,
       });
 
-      await saveTokenSet({
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken,
-        idToken: result.idToken,
-        accessTokenExpirationDate: result.accessTokenExpirationDate,
-        tokenType: result.tokenType,
-        scopes: result.scopes,
-      });
+      const result = await request.promptAsync(discovery);
+
+      if (result.type === 'success') {
+        const tokenResult = await exchangeCodeAsync({
+          clientId: config.clientId,
+          code: result.params.code,
+          redirectUri: config.redirectUrl,
+          extraParams: request.codeVerifier ? { code_verifier: request.codeVerifier } : undefined,
+        }, discovery);
+
+        await saveTokenSet({
+          accessToken: tokenResult.accessToken,
+          refreshToken: tokenResult.refreshToken,
+          idToken: tokenResult.idToken,
+          accessTokenExpirationDate: tokenResult.expiresIn ? new Date(Date.now() + tokenResult.expiresIn * 1000).toISOString() : undefined,
+          tokenType: tokenResult.tokenType,
+          scopes: tokenResult.scope?.split(' ') ?? config.scopes,
+        });
+      } else if (result.type === 'error' || result.type === 'dismiss') {
+         throw new Error(result.error?.message ?? 'Authentication was dismissed or failed.');
+      }
 
       options.onChangeStatus?.({ IsOpen: false });
     } catch (err: any) {
@@ -139,18 +152,14 @@ export function useOidcLogout(
       // so the local state is always cleared even if the server is unreachable.
       if (tokenSet?.accessToken) {
         try {
-          const { revoke } = getAppAuth();
-          await revoke(
+          const { revokeAsync, fetchDiscoveryAsync } = getAuthSession();
+          const discovery = await fetchDiscoveryAsync(config.issuer);
+          await revokeAsync(
             {
-              issuer: config.issuer,
               clientId: config.clientId,
-              redirectUrl: config.redirectUrl,
-              scopes: config.scopes,
+              token: tokenSet.accessToken,
             },
-            {
-              tokenToRevoke: tokenSet.accessToken,
-              sendClientId: true,
-            }
+            discovery
           );
         } catch {
           // Revocation failed — still clear local state below
@@ -202,24 +211,24 @@ export function useOidcRefresh(): UseOidcRefreshReturn {
     setError(null);
 
     try {
-      const { refresh: rnRefresh } = getAppAuth();
+      const { refreshAsync, fetchDiscoveryAsync } = getAuthSession();
+      const discovery = await fetchDiscoveryAsync(config.issuer);
 
-      const result = await rnRefresh(
+      const result = await refreshAsync(
         {
-          issuer: config.issuer,
           clientId: config.clientId,
-          redirectUrl: config.redirectUrl,
+          refreshToken: tokenSet.refreshToken,
           scopes: config.scopes,
         },
-        { refreshToken: tokenSet.refreshToken }
+        discovery
       );
 
       await saveTokenSet({
         ...tokenSet,
         accessToken: result.accessToken,
         idToken: result.idToken ?? tokenSet.idToken,
-        accessTokenExpirationDate: result.accessTokenExpirationDate,
-        // react-native-app-auth may or may not return a new refresh token
+        accessTokenExpirationDate: result.expiresIn ? new Date(Date.now() + result.expiresIn * 1000).toISOString() : undefined,
+        // expo-auth-session may or may not return a new refresh token
         refreshToken: result.refreshToken ?? tokenSet.refreshToken,
       });
     } catch (err: any) {
