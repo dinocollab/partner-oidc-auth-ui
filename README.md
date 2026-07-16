@@ -273,13 +273,13 @@ import { LoginMenuBase } from 'dinocollab-oidc-auth-ui';
 
 #### Props
 
-| Prop            | Type                                                           | Required | Description                                                              |
-|-----------------|----------------------------------------------------------------|----------|--------------------------------------------------------------------------|
-| `AvatarButton`  | `React.ComponentType<AvatarProp>`                             | No*      | Custom component rendered when the user is authenticated.                |
-| `LinkComponent` | `React.ComponentType<any>`                                    | No       | Custom link component (e.g., React Router `<Link>`). Used for the login link. |
-| `children`      | `(authState: OidcUserState) => React.ReactNode`               | No*      | Render prop — receives full auth state for complete custom rendering.    |
+| Prop                        | Type                                                           | Required | Description                                                              |
+|-----------------------------|----------------------------------------------------------------|----------|--------------------------------------------------------------------------|
+| `AuhthenticatedComponent`   | `React.ComponentType<any>`                                     | No*      | Custom component rendered when the user is authenticated.                |
+| `UnAuhthenticatedComponent` | `React.ComponentType<any>`                                     | No       | Custom component rendered when the user is unauthenticated.              |
+| `children`                  | `(authState: OidcUserState) => React.ReactNode`               | No*      | Render prop — receives full auth state for complete custom rendering.    |
 
-> **Note:** Provide either `children` (render prop) for full control, or `AvatarButton` for the default authenticated state.
+> **Note:** Provide either `children` (render prop) for full control, or `AuhthenticatedComponent` for the default authenticated state.
 
 #### Usage — render prop (recommended)
 
@@ -303,21 +303,21 @@ import { LoginMenuBase } from 'dinocollab-oidc-auth-ui';
 </LoginMenuBase>
 ```
 
-#### Usage — with AvatarButton component
+#### Usage — with AuhthenticatedComponent component
 
 ```tsx
-function MyAvatarButton({ urlAvatar, profilePath, logoutPath, children }) {
+function MyAuthComponent({ urlAvatar, profilePath, logoutPath, displayName }) {
   return (
     <div>
       <img src={urlAvatar} alt="avatar" />
-      <span>{children}</span>
+      <span>{displayName}</span>
       <a href={profilePath}>Profile</a>
       <a href={logoutPath.pathname}>Logout</a>
     </div>
   );
 }
 
-<LoginMenuBase AvatarButton={MyAvatarButton} />
+<LoginMenuBase AuhthenticatedComponent={MyAuthComponent} />
 ```
 
 ---
