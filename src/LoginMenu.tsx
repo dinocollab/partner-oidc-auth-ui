@@ -48,8 +48,7 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
       );
     }
     return (
-      <a onClick={(e) => {
-        e.preventDefault()
+      <a href={logoutPath.pathname} onClick={(e) => {
         window.history.pushState(logoutPath.state, "", logoutPath.pathname);
       }}
         style={{ padding: '8px 16px', cursor: 'pointer', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px' }}

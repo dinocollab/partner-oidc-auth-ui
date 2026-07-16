@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "dinocollab-oidc-auth": "2.0.0",
-    "dinocollab-oidc-auth-ui": "file:../",
+    "dinocollab-oidc-auth-ui": "link:../",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^5.3.4"

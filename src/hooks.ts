@@ -316,7 +316,7 @@ export function useOidcLogout({ action, onChangeStatus }: UseOidcLogoutOptions) 
 
     switch (action) {
       case LogoutActions.Logout:
-        if (window.history.state?.state?.local) {
+        if (window.history.state?.local) {
           logout(getReturnUrl());
         } else {
           setMessage('The logout was not initiated from within the page.');
