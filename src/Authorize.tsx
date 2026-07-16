@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { ApplicationPaths, QueryParameterNames } from 'dinocollab-oidc-auth'
 import { useOidcAuth } from './hooks'
 
@@ -33,43 +33,58 @@ export const Authorize: React.FC<AuthorizeProps> = ({
 }) => {
   const { isAuthenticated, roles: userRoles, loading } = useOidcAuth();
 
+  // Handle redirect if not authenticated
+  useEffect(() => {
+    if (loading || isAuthenticated) return;
+
+    const resolvedPath = path
+      ? (Array.isArray(path) ? path[0] : path)
+      : window.location.pathname + window.location.search + window.location.hash;
+
+    const link = document.createElement('a');
+    link.href = resolvedPath;
+    const returnUrl = `${ApplicationPaths.Origin()}${link.pathname}${link.search}${link.hash}`;
+    const finalRedirectUrl = redirectUrl || `${ApplicationPaths.Login}?${QueryParameterNames.ReturnUrl}=${encodeURIComponent(returnUrl)}`;
+
+    if (onRedirect) {
+      onRedirect(finalRedirectUrl);
+    } else {
+      window.location.replace(finalRedirectUrl);
+    }
+  }, [loading, isAuthenticated, path, redirectUrl, onRedirect]);
+
+  // Handle redirect if access denied (missing roles)
+  useEffect(() => {
+    if (loading || !isAuthenticated) return;
+
+    const hasRequiredRoles = !roles || roles.every(requiredGroup =>
+      requiredGroup.some(reqRole =>
+        userRoles.some(userRole => userRole.toLowerCase() === reqRole.toLowerCase())
+      )
+    );
+
+    if (!hasRequiredRoles) {
+      const accessDeniedUrl = `${ApplicationPaths.Origin('')}${ApplicationPaths.IdentityAccessDenied || '/Authentication/AccessDenied'}`;
+      if (onRedirect) {
+        onRedirect(accessDeniedUrl);
+      } else {
+        window.location.replace(accessDeniedUrl);
+      }
+    }
+  }, [loading, isAuthenticated, roles, userRoles, onRedirect]);
+
   if (loading) {
     return <>{fallback}</>;
   }
 
-  if (!isAuthenticated) {
-    const resolvedPath = path
-      ? (Array.isArray(path) ? path[0] : path)
-      : window.location.pathname + window.location.search + window.location.hash
-
-    const link = document.createElement('a')
-    link.href = resolvedPath
-    const returnUrl = `${ApplicationPaths.Origin()}${link.pathname}${link.search}${link.hash}`
-    const finalRedirectUrl = redirectUrl || `${ApplicationPaths.Login}?${QueryParameterNames.ReturnUrl}=${encodeURIComponent(returnUrl)}`
-
-    if (onRedirect) {
-      onRedirect(finalRedirectUrl)
-    } else {
-      window.location.replace(finalRedirectUrl)
-    }
-    return null
-  }
-
-  if (
-    roles &&
-    !roles.every(requiredGroup =>
-      requiredGroup.some(reqRole =>
-        userRoles.some(userRole => userRole.toLowerCase() === reqRole.toLowerCase())
-      )
+  const hasRequiredRoles = !roles || roles.every(requiredGroup =>
+    requiredGroup.some(reqRole =>
+      userRoles.some(userRole => userRole.toLowerCase() === reqRole.toLowerCase())
     )
-  ) {
-    const accessDeniedUrl = `${ApplicationPaths.Origin('')}${ApplicationPaths.IdentityAccessDenied || '/Authentication/AccessDenied'}`
-    if (onRedirect) {
-      onRedirect(accessDeniedUrl)
-    } else {
-      window.location.replace(accessDeniedUrl)
-    }
-    return null
+  );
+
+  if (!isAuthenticated || !hasRequiredRoles) {
+    return null;
   }
 
   const contextValue: IAuthorizeContext = {
