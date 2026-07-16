@@ -1,4 +1,4 @@
-﻿# dinocollab-oidc-auth-ui
+# dinocollab-oidc-auth-ui
 
 > React UI components and hooks for OIDC authentication — built on top of [`dinocollab-oidc-auth`](https://www.npmjs.com/package/dinocollab-oidc-auth).
 
@@ -27,6 +27,7 @@
   - [useOidcLogout](#useoidclogout)
 - [TypeScript Types](#typescript-types)
 - [Complete Integration Example](#complete-integration-example)
+- [React Native (Expo / Bare Workflow)](#react-native-expo--bare-workflow)
 - [FAQ](#faq)
 
 ---
@@ -727,6 +728,289 @@ The `roles` prop is a **2D array**:
 **Q: What is `AuthorizeRoute`?**
 
 `AuthorizeRoute` is a deprecated alias for `Authorize`, kept for backward compatibility. Please migrate to `<Authorize>`.
+
+---
+
+## React Native (Expo / Bare Workflow)
+
+Because `dinocollab-oidc-auth-ui` targets **React (web)** and relies on browser APIs (`window`, `document`, `window.location`), it cannot be dropped into a React Native project directly. However, you can use the **hooks only** by providing your own navigation/storage adapters.
+
+> **Note:** The ready-made components (`Authorize`, `LoginBase`, `LogoutBase`, `LoginMenuBase`) will **not** work in React Native as-is. Use the hooks (`useOidcAuth`, `useOidcLogin`, `useOidcLogout`) and build your own UI.
+
+---
+
+### Prerequisites (React Native)
+
+| Package | Purpose |
+|---|---|
+| `react-native-app-auth` | Handles the OIDC redirect flow natively via deep-link / custom scheme |
+| `@react-native-async-storage/async-storage` | Persistent token storage |
+| `expo-auth-session` *(Expo only)* | Expo-managed OAuth/OIDC flow |
+
+---
+
+### Option A — Expo (`expo-auth-session`)
+
+Expo provides a first-class OIDC/OAuth flow via `expo-auth-session`. Configure your auth server to allow the Expo redirect URI.
+
+```bash
+npx expo install expo-auth-session expo-crypto expo-web-browser
+```
+
+```tsx
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, Image } from 'react-native';
+import * as AuthSession from 'expo-auth-session';
+import * as WebBrowser from 'expo-web-browser';
+
+// Required for web browser redirect handling on iOS/Android
+WebBrowser.maybeCompleteAuthSession();
+
+const discovery = {
+  authorizationEndpoint: 'https://your-auth-server.com/connect/authorize',
+  tokenEndpoint: 'https://your-auth-server.com/connect/token',
+  revocationEndpoint: 'https://your-auth-server.com/connect/revocation',
+};
+
+const CLIENT_ID = 'your-native-client-id';
+const REDIRECT_URI = AuthSession.makeRedirectUri({ scheme: 'myapp' });
+
+export default function LoginScreen() {
+  const [user, setUser] = useState<any>(null);
+
+  const [request, response, promptAsync] = AuthSession.useAuthRequest(
+    {
+      clientId: CLIENT_ID,
+      scopes: ['openid', 'profile', 'email'],
+      redirectUri: REDIRECT_URI,
+    },
+    discovery
+  );
+
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { code } = response.params;
+      // Exchange code for tokens here or use AuthSession.exchangeCodeAsync
+      console.log('Auth code:', code);
+    }
+  }, [response]);
+
+  if (user) {
+    return (
+      <View style={{ padding: 20 }}>
+        <Text style={{ fontSize: 20 }}>Welcome, {user.name}!</Text>
+        {user.picture && <Image source={{ uri: user.picture }} style={{ width: 64, height: 64, borderRadius: 32 }} />}
+        <Text>Roles: {(user.roles ?? []).join(', ')}</Text>
+        <Button title="Sign Out" onPress={() => setUser(null)} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 24, marginBottom: 20 }}>Please sign in</Text>
+      <Button
+        title="Sign In with OIDC"
+        disabled={!request}
+        onPress={() => promptAsync()}
+      />
+    </View>
+  );
+}
+```
+
+> **Expo Redirect URI:** Register `myapp://` (or your custom scheme) as an allowed redirect URI in your OIDC server's client configuration.
+
+---
+
+### Option B — Bare React Native (`react-native-app-auth`)
+
+For bare workflow or plain React Native projects, use `react-native-app-auth` which wraps the native `AppAuth` SDK.
+
+```bash
+npm install react-native-app-auth
+# iOS
+npx pod-install
+```
+
+```tsx
+import React, { useState } from 'react';
+import { View, Text, Button, Image, StyleSheet } from 'react-native';
+import { authorize, refresh, revoke } from 'react-native-app-auth';
+
+const config = {
+  issuer: 'https://your-auth-server.com',
+  clientId: 'your-native-client-id',
+  redirectUrl: 'myapp://authentication/login-callback',  // must match your app scheme
+  scopes: ['openid', 'profile', 'email'],
+  additionalParameters: {},
+  serviceConfiguration: undefined,  // auto-discovered via `issuer`
+};
+
+export default function App() {
+  const [authState, setAuthState] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleLogin = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await authorize(config);
+      setAuthState(result);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (!authState) return;
+    setLoading(true);
+    try {
+      await revoke(config, { tokenToRevoke: authState.accessToken, sendClientId: true });
+      setAuthState(null);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    if (!authState?.refreshToken) return;
+    setLoading(true);
+    try {
+      const result = await refresh(config, { refreshToken: authState.refreshToken });
+      setAuthState((prev: any) => ({ ...prev, ...result }));
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
+  if (!authState) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.title}>Welcome</Text>
+        {error && <Text style={styles.error}>{error}</Text>}
+        <Button title="Sign In" onPress={handleLogin} />
+      </View>
+    );
+  }
+
+  // Decode JWT claims from idToken (use a library like jwt-decode in production)
+  const idToken = authState.idToken;
+  const claims = JSON.parse(atob(idToken.split('.')[1]));
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Hello, {claims.name}!</Text>
+      {claims.picture && (
+        <Image source={{ uri: claims.picture }} style={styles.avatar} />
+      )}
+      <Text>Email: {claims.email}</Text>
+      <Text>Expires: {authState.accessTokenExpirationDate}</Text>
+      <View style={styles.buttons}>
+        <Button title="Refresh Token" onPress={handleRefresh} />
+        <Button title="Sign Out" color="#dc2626" onPress={handleLogout} />
+      </View>
+      {error && <Text style={styles.error}>{error}</Text>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  container: { flex: 1, padding: 20, paddingTop: 60 },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 16 },
+  avatar: { width: 72, height: 72, borderRadius: 36, marginBottom: 12 },
+  buttons: { flexDirection: 'row', gap: 12, marginTop: 20 },
+  error: { color: '#dc2626', marginTop: 10 },
+});
+```
+
+---
+
+### App Scheme Configuration
+
+**Android** — `android/app/src/main/AndroidManifest.xml`:
+```xml
+<activity android:name="com.linusu.reactnativeappauth.AuthorizationManagementActivity" ...>
+  <intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="myapp" />
+  </intent-filter>
+</activity>
+```
+
+**iOS** — `ios/YourApp/Info.plist`:
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>myapp</string>
+    </array>
+  </dict>
+</array>
+```
+
+**Expo** — `app.json`:
+```json
+{
+  "expo": {
+    "scheme": "myapp"
+  }
+}
+```
+
+---
+
+### Token Storage
+
+Never store tokens in `AsyncStorage` unencrypted for production apps. Use a secure storage solution:
+
+```bash
+npm install react-native-keychain
+# or
+npx expo install expo-secure-store
+```
+
+```ts
+// With expo-secure-store
+import * as SecureStore from 'expo-secure-store';
+
+await SecureStore.setItemAsync('access_token', result.accessToken);
+const token = await SecureStore.getItemAsync('access_token');
+```
+
+---
+
+### Summary of Limitations in React Native
+
+| Feature | Web | React Native |
+|---|---|---|
+| `OidcConfigProvider` | ✅ Full support | ❌ Browser APIs not available |
+| `Authorize` component | ✅ Full support | ❌ Uses `window.location` |
+| `LoginBase` / `LogoutBase` | ✅ Full support | ❌ Uses `window.location` |
+| `LoginMenuBase` | ✅ Full support | ❌ Uses `window.location` |
+| `useOidcAuth` hook | ✅ Full support | ⚠️ Depends on `dinocollab-oidc-auth` internals |
+| `useOidcLogin` hook | ✅ Full support | ⚠️ Depends on `dinocollab-oidc-auth` internals |
+| Native OIDC flow | — | ✅ Use `react-native-app-auth` or `expo-auth-session` |
 
 ---
 
