@@ -1,8 +1,13 @@
-import { AuthenticationResultStatus, IResultAuth, QueryParameterNames } from 'dinocollab-oidc-auth';
 import { SigninSilentArgs, User, UserManager, UserManagerSettings, WebStorageStateStore } from 'oidc-client-ts';
 import { LocalStorageSecure } from '../helper/LocalStorageSecure';
-import { AuthPathConstant } from '../config/constants.config';
+import { AuthenticationResultStatus, AuthPathConstant } from '../config/constants.config';
 import { navigationService } from './navigation.service';
+export interface IResultAuth {
+  status: string;
+  message?: string;
+  state?: any;
+}
+
 export interface IOidcClentConfig {
   authority: string;
   client_id: string;

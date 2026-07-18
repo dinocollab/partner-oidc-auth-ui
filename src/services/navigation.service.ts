@@ -1,4 +1,4 @@
-import { QueryParameterNames } from "dinocollab-oidc-auth";
+import { QueryParameterNames } from "../config/constants.config";
 
 export class NavigationService {
   public readonly basename: string;

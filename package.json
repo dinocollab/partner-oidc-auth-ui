@@ -33,9 +33,7 @@
   },
   "dependencies": {
     "crypto-js": "4.2.0",
-    "dinocollab-oidc-auth": "2.0.5",
-    "react": ">=16.8.0",
-    "react-dom": ">=16.8.0"
+    "dinocollab-oidc-auth": "2.0.5"
   },
   "devDependencies": {
     "@babel/core": "7.27.1",
@@ -65,7 +63,6 @@
     "vitest": "4.1.10"
   },
   "peerDependencies": {
-    "dinocollab-oidc-auth": "2.0.5",
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0"
   }

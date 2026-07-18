@@ -13,3 +13,9 @@ export const AuthPathConstant = {
   LOGOUT_ERROR: `${prefix}/logout-error`,
   PAGE_ERROR: `${prefix}/error`
 } as const;
+
+export const AuthenticationResultStatus = {
+  Success: 'success',
+  Fail: 'fail',
+  Redirect: 'redirect'
+}

@@ -1,8 +1,7 @@
 import React, { useEffect } from "react"
 import { OidcFlowAccessory } from "../services/auth.service"
-import { AuthenticationResultStatus } from "dinocollab-oidc-auth";
 import { navigationService } from "../services/navigation.service";
-import { AuthPathConstant } from "../config/constants.config";
+import { AuthenticationResultStatus, AuthPathConstant } from "../config/constants.config";
 export interface ILogoutCallbackProps {
     children?: (processing: boolean) => React.ReactNode;
 }
