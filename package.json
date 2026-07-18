@@ -1,6 +1,6 @@
 {
   "name": "dinocollab-oidc-auth-ui",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dinocollab/partner-oidc-auth-ui.git#v2.0.0"
@@ -32,7 +32,7 @@
     ]
   },
   "dependencies": {
-    "dinocollab-oidc-auth": "2.0.0",
+    "dinocollab-oidc-auth": "2.0.4",
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0"
   },
@@ -63,7 +63,7 @@
     "typescript": "4.9.5"
   },
   "peerDependencies": {
-    "dinocollab-oidc-auth": "2.0.0",
+    "dinocollab-oidc-auth": "2.0.4",
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0"
   }

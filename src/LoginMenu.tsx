@@ -21,7 +21,7 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
   const { isAuthenticated, userName, avatar } = authState;
 
   if (!isAuthenticated) {
-    const loginPath = ApplicationPaths.Login
+    const loginPath = ApplicationPaths.getLink(ApplicationPaths.Login)
     if (UnAuhthenticatedComponent) {
       return (
         <UnAuhthenticatedComponent loginPath={loginPath} />
@@ -33,9 +33,9 @@ export const LoginMenuBase: React.FC<ILoginMenuPropsExtended> = ({
       </a>
     );
   } else {
-    const profilePath = ApplicationPaths.Profile;
+    const profilePath = ApplicationPaths.getLink(ApplicationPaths.Profile);
     const logoutPath = {
-      pathname: ApplicationPaths.LoggedOut,
+      pathname: ApplicationPaths.getLink(ApplicationPaths.LoggedOut),
       state: { local: true },
     };
     if (AuhthenticatedComponent) {
