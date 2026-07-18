@@ -1,12 +1,17 @@
 
-import React from "react";
+import React, { PropsWithChildren } from "react";
 import { AuthPathConstant } from "../config/constants.config";
 import { LoginCallback } from "./login.callback";
 import { LogoutCallback } from "./logout.callback";
 import { LoginError } from "./login.error";
 import { LogoutError } from "./logout.error";
 import { PageError } from "./page.error";
-interface IPageRoute {
+
+export interface IRouteProps {
+    path: string;
+    element?: React.ReactNode;
+}
+export interface IPageRoute {
     LoginCallBack?: React.ReactNode,
     LogoutCallBack?: React.ReactNode
     LoginError?: React.ReactNode,
@@ -15,19 +20,24 @@ interface IPageRoute {
 }
 
 interface IAuthRouteProps {
-    route: IPageRoute
+    route?: IPageRoute
+    renderRoute: (path: string, element: React.ReactNode) => React.ReactNode
 }
-export const AuthRoute = ({ route }: IAuthRouteProps) => {
-    const defaultLoginCallBack = <LoginCallback />
-    const defaultLogoutCallBack = <LogoutCallback />
-    const defaultLoginError = <LoginError />
-    const defaultLogoutError = <LogoutError />
-    const defaultPageError = <PageError />
+
+const pageMap: { [key: string]: { key: keyof IPageRoute, element: React.ReactNode } } = {
+    [AuthPathConstant.LOGIN_CALLBACK]: { key: "LoginCallBack", element: <LoginCallback /> },
+    [AuthPathConstant.LOGOUT_CALLBACK]: { key: "LogoutCallBack", element: <LogoutCallback /> },
+    [AuthPathConstant.LOGIN_ERROR]: { key: "LoginError", element: <LoginError /> },
+    [AuthPathConstant.LOGOUT_ERROR]: { key: "LogoutError", element: <LogoutError /> },
+    [AuthPathConstant.PAGE_ERROR]: { key: "PageError", element: <PageError /> }
+}
+
+export const AuthRoute = ({ route, renderRoute }: IAuthRouteProps) => {
+    const paths = Object.keys(pageMap)
     return <>
-        {route.LoginCallBack || defaultLoginCallBack}
-        {route.LogoutCallBack || defaultLogoutCallBack}
-        {route.LoginError || defaultLoginError}
-        {route.LogoutError || defaultLogoutError}
-        {route.PageError || defaultPageError}
+        {paths.map(path => {
+            const page = pageMap[path];
+            return renderRoute(path, route?.[page.key] ?? page.element)
+        })}
     </>
 }
