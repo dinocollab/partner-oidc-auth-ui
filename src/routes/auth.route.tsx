@@ -34,10 +34,8 @@ const pageMap: { [key: string]: { key: keyof IPageRoute, element: React.ReactNod
 
 export const AuthRoute = ({ route, renderRoute }: IAuthRouteProps) => {
     const paths = Object.keys(pageMap)
-    return <>
-        {paths.map(path => {
-            const page = pageMap[path];
-            return renderRoute(path, route?.[page.key] ?? page.element)
-        })}
-    </>
+    return paths.map(path => {
+        const page = pageMap[path];
+        return renderRoute(path, route?.[page.key] ?? page.element)
+    })
 }

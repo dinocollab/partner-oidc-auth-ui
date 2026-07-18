@@ -1,13 +1,11 @@
 import * as React from 'react';
 import { Route, Switch, useHistory } from 'react-router-dom';
-import { InitialAuthentication, OidcFlowAccessory, LoginCallback, LogoutCallback } from 'dinocollab-oidc-auth-ui';
+import { InitialAuthentication, OidcFlowAccessory, LoginCallback, LogoutCallback, AuthRoute } from 'dinocollab-oidc-auth-ui';
 InitialAuthentication({
   oidcSettings: {
     authority: 'https://alpaca.node.local',
     // authority: 'https://localhost:7220',
     client_id: 'spa-admin',
-    redirect_uri: window.location.origin + '/admin/authentication/login-callback',
-    post_logout_redirect_uri: window.location.origin + '/admin/authentication/logout-callback',
     response_type: 'code',
     scope: 'openid email profile roles',
     automaticSilentRenew: true,
@@ -55,16 +53,14 @@ export default function App() {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f8f9fa', margin: '-8px', paddingBottom: '40px' }}>
       <NavigationBar />
-
       <Switch>
-        {/* Callbacks (Public) */}
-        <Route path="/authentication/login-callback">
-          <LoginCallback />
-        </Route>
-        <Route path="/authentication/logout-callback">
-          <LogoutCallback />
-        </Route>
-
+        {AuthRoute({
+          renderRoute: (path, element) => (
+            <Route key={path} path={path}>
+              {element}
+            </Route>
+          ),
+        })}
         {/* Public Route */}
         <Route exact path="/">
           <div style={{

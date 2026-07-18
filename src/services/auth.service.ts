@@ -29,6 +29,7 @@ class OidcFlowService {
   private _config: OidcConfigOptions<IOidcClentConfig>;
   private refreshTokenPromise: Promise<any> | null = null;
   userManager: UserManager | undefined;
+  private _listeners: Array<(user: User | null) => void> = [];
 
   async ensureUserManagerInitialized(): Promise<void> {
     if (this.userManager !== undefined) {
@@ -58,6 +59,32 @@ class OidcFlowService {
       store: new LocalStorageSecure(stateSecret ?? ''),
     })
     this.userManager = new UserManager(settings)
+
+    this.userManager.events.addUserLoaded((user) => {
+      this._notifyListeners(user);
+    });
+    this.userManager.events.addUserUnloaded(() => {
+      this._notifyListeners(null);
+    });
+  }
+
+  private _notifyListeners(user: User | null) {
+    this._listeners.forEach((callback) => callback(user));
+  }
+
+  public async getUser(): Promise<User | null> {
+    await this.ensureUserManagerInitialized();
+    return this.userManager?.getUser() ?? null;
+  }
+
+  public onAuthStateChanged(callback: (user: User | null) => void): () => void {
+    this._listeners.push(callback);
+    // Call it immediately with current user
+    this.getUser().then(user => callback(user));
+
+    return () => {
+      this._listeners = this._listeners.filter((cb) => cb !== callback);
+    };
   }
   createArguments(state?: IStateRequest): SigninSilentArgs {
     return { useReplaceToNavigate: true, data: state, state } as SigninSilentArgs
