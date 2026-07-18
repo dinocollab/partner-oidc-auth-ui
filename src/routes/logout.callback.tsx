@@ -4,7 +4,7 @@ import { AuthenticationResultStatus } from "dinocollab-oidc-auth";
 import { navigationService } from "../services/navigation.service";
 import { AuthPathConstant } from "../config/constants.config";
 export interface ILogoutCallbackProps {
-    children: (processing: boolean) => React.ReactNode;
+    children?: (processing: boolean) => React.ReactNode;
 }
 export const LogoutCallback = ({ children }: ILogoutCallbackProps) => {
     const [processing, setProcessing] = React.useState(false);
