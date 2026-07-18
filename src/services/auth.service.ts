@@ -1,7 +1,5 @@
 import { AuthenticationResultStatus, IResultAuth, QueryParameterNames } from 'dinocollab-oidc-auth';
 import { SigninSilentArgs, User, UserManager, UserManagerSettings, WebStorageStateStore } from 'oidc-client-ts';
-import { ApplicationPaths } from '../config/constants.config';
-import { NavigationService, } from './navigation.service';
 import { LocalStorageSecure } from '../helper/LocalStorageSecure';
 export interface IOidcClentConfig {
   authority: string;
