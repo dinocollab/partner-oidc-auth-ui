@@ -2,8 +2,14 @@ import React, { useEffect } from "react"
 import { OidcFlowAccessory } from "../services/auth.service"
 import { AuthenticationResultStatus } from "dinocollab-oidc-auth";
 import { navigationService } from "../services/navigation.service";
-export const LogoutCallback = () => {
+import { AuthPathConstant } from "../config/constants.config";
+export interface ILogoutCallbackProps {
+    children: (processing: boolean) => React.ReactNode;
+}
+export const LogoutCallback = ({ children }: ILogoutCallbackProps) => {
+    const [processing, setProcessing] = React.useState(false);
     const processLogoutCallback = async () => {
+        setProcessing(true);
         try {
             const url = window.location.href;
             const result = await OidcFlowAccessory.handler?.completeSignOut(url);
@@ -13,21 +19,27 @@ export const LogoutCallback = () => {
                     break;
                 case AuthenticationResultStatus.Fail:
                     //TODO: Redirect to error page
-                    throw new Error(result.message || 'Callback processing failed');
+                    navigationService.navigateWithBaseUrl(`${AuthPathConstant.LOGOUT_ERROR}`);
+                    break;
                 default:
                     //TODO: Redirect to error page
-                    throw new Error(`Invalid authentication result status '${result?.status}'.`);
+                    navigationService.navigateWithBaseUrl(`${AuthPathConstant.PAGE_ERROR}`);
             }
         } catch (err: any) {
             //TODO: Redirect to error page
-            throw new Error(err.message || 'Callback processing failed');
+            navigationService.navigateWithBaseUrl(`${AuthPathConstant.PAGE_ERROR}`);
+        } finally {
+            setProcessing(false);
         }
     };
     useEffect(() => {
         //TODO: lazy loading
         processLogoutCallback()
     }, [])
+    if (!children) {
+        return <>{processing ? 'Processing logout callback...' : 'Logout callback completed'}</>;
+    }
     return <>
-        LogoutCallback
+        {children(processing)}
     </>
 } 

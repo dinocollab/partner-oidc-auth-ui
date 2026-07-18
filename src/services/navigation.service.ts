@@ -41,6 +41,11 @@ export class NavigationService {
       window.location.replace(url);
     }
   }
+  public navigateWithBaseUrl(path: string): void {
+    if (typeof window !== 'undefined') {
+      window.location.replace(this.buildUrl(path));
+    }
+  }
   public getReturnUrl(state?: any) {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get(QueryParameterNames.ReturnUrl);

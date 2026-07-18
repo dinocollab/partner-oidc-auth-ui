@@ -1,17 +1,19 @@
 import { AuthenticationResultStatus, IResultAuth, QueryParameterNames } from 'dinocollab-oidc-auth';
 import { SigninSilentArgs, User, UserManager, UserManagerSettings, WebStorageStateStore } from 'oidc-client-ts';
 import { LocalStorageSecure } from '../helper/LocalStorageSecure';
+import { AuthPathConstant } from '../config/constants.config';
+import { navigationService } from './navigation.service';
 export interface IOidcClentConfig {
   authority: string;
   client_id: string;
-  redirect_uri: string;
   response_type: string;
   scope: string;
+  redirect_uri: string;
   post_logout_redirect_uri: string;
   automaticSilentRenew: boolean;
 }
-export interface OidcConfigOptions {
-  oidcSettings: IOidcClentConfig
+export interface OidcConfigOptions<T> {
+  oidcSettings: T
   storeSecret?: string
   stateSecret?: string
 }
@@ -21,10 +23,10 @@ export interface IStateRequest extends Record<string, any> {
 }
 
 class OidcFlowService {
-  constructor(options: OidcConfigOptions) {
+  constructor(options: OidcConfigOptions<IOidcClentConfig>) {
     this._config = options;
   }
-  private _config: OidcConfigOptions;
+  private _config: OidcConfigOptions<IOidcClentConfig>;
   private refreshTokenPromise: Promise<any> | null = null;
   userManager: UserManager | undefined;
 
@@ -147,9 +149,17 @@ class OidcFlowService {
   }
 }
 export const OidcFlowAccessory: { handler?: OidcFlowService } = {}
-export const InitialAuthentication = (options: OidcConfigOptions) => {
+export const InitialAuthentication = (options: OidcConfigOptions<Omit<IOidcClentConfig, "redirect_uri" | "post_logout_redirect_uri">>) => {
   if (!OidcFlowAccessory.handler) {
-    OidcFlowAccessory.handler = new OidcFlowService(options)
+    const oidcSettings: IOidcClentConfig = {
+      ...options.oidcSettings,
+      redirect_uri: navigationService.buildUrl(AuthPathConstant.LOGIN_CALLBACK),
+      post_logout_redirect_uri: navigationService.buildUrl(AuthPathConstant.LOGOUT_CALLBACK),
+    }
+    OidcFlowAccessory.handler = new OidcFlowService({
+      ...options,
+      oidcSettings
+    })
   }
   return OidcFlowAccessory.handler
 }
