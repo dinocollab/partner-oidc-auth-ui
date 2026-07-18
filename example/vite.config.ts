@@ -20,5 +20,5 @@ export default defineConfig({
     open: true,
 
   },
-  base: '/admin/'
+  base: '/admin'
 });
