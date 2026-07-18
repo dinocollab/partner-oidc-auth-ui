@@ -1,8 +1,3 @@
-export * from './src/types'
-export * from './src/ApiAuthorizationRoutes'
-export * from './src/Authorize'
-export * from './src/Login'
-export * from './src/Logout'
-export * from './src/LoginMenu'
-export * from './src/hooks'
-export * from './src/OidcConfigProvider'
+
+export * from './src/services/auth.service'
+export * from './src/routes/login.callback'
