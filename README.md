@@ -26,6 +26,8 @@ pnpm add dinocollab-oidc-auth-ui oidc-client-ts
 
 ## 🚀 Quick Start
 
+> 💡 **Tip:** Want to see it in action? Check out the **[Complete Working Example App](https://github.com/dinocollab/partner-oidc-auth-ui/tree/v3.0.0/example)** included in this repository.
+
 ### 1. Initialize Authentication (Vanilla JS)
 Call this **outside** of the React component tree (e.g., at the top of your `index.tsx` or `App.tsx`) to initialize the Singleton service.
 

@@ -1,12 +1,22 @@
 {
   "name": "dinocollab-oidc-auth-ui",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dinocollab/partner-oidc-auth-ui.git#v3.0.0"
   },
   "readme": "README.md",
   "homepage": "https://github.com/dinocollab/partner-oidc-auth-ui/tree/v3.0.0#readme",
+  "keywords": [
+    "react",
+    "oidc",
+    "authentication",
+    "sso",
+    "rbac",
+    "headless",
+    "oidc-client-ts",
+    "context"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
