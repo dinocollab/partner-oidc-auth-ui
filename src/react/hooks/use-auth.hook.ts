@@ -3,8 +3,8 @@ import { AuthContextState, OidcAuthContext } from '../context/auth.context';
 import { IStateRequest, OidcFlowAccessory } from '../../services/auth.service';
 
 export interface UseAuthReturn extends AuthContextState {
-  signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
+  signIn: (state?: IStateRequest) => Promise<void>;
+  signOut: (state?: IStateRequest) => Promise<void>;
 }
 
 export const useAuth = (): UseAuthReturn => {

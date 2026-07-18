@@ -1,6 +1,6 @@
 {
   "name": "dinocollab-oidc-auth-ui",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dinocollab/partner-oidc-auth-ui.git#v3.0.0"
