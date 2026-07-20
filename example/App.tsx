@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { Route, Switch, Redirect } from 'react-router-dom';
-import { 
-  InitialAuthentication, 
-  OidcAuthProvider, 
-  AuthRoute, 
+import {
+  InitialAuthentication,
+  OidcAuthProvider,
+  AuthRoute,
   AuthGuard,
   LoginCallback,
   LogoutCallback
@@ -21,10 +21,11 @@ import { HomePage } from './src/pages/HomePage';
 // ============================================================================
 InitialAuthentication({
   oidcSettings: {
-    authority: 'https://alpaca.node.local', // Replace with your Identity Server URL
+    // authority: 'https://alpaca.node.local', // Replace with your Identity Server URL
+    authority: 'https://localhost:7220', // Replace with your Identity Server URL
     client_id: 'spa-admin',                // Replace with your Client ID
     response_type: 'code',
-    scope: 'openid email profile roles',
+    scope: 'openid email profile roles api.crud api.graphql',
     automaticSilentRenew: true,
   },
 });
@@ -47,9 +48,9 @@ export default function App() {
     // Wrap entire App in Provider. Pass FullPageLoader for initialization state.
     <OidcAuthProvider fallback={<FullPageLoader message="Initializing secure session..." />}>
       <div style={{ minHeight: '100vh', backgroundColor: '#f4f7f6', margin: '-8px' }}>
-        
+
         <NavigationBar />
-        
+
         <Switch>
           {/* 
             OIDC Callbacks: The library automatically handles /login-callback, /logout-callback, etc. 
@@ -78,13 +79,13 @@ export default function App() {
               </Route>
             ),
           })}
-          
+
           {/* Protected Route: Secured by AuthGuard, auto-redirects to IDP if unauthenticated */}
           <Route path="/dashboard">
-            <AuthGuard 
+            <AuthGuard
               loadingFallback={<FullPageLoader message="Verifying authentication..." />}
               accessDeniedFallback={<AccessDeniedScreen />}
-              // permissions={['admin']} // Uncomment to require 'admin' role for the entire page
+            // permissions={['admin']} // Uncomment to require 'admin' role for the entire page
             >
               <DashboardPage />
             </AuthGuard>
